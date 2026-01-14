@@ -58,18 +58,6 @@ systemctl reboot
 
 ---
 
-## 📦 Flatpak Configuration (Important)
-
-If you are running this script or its dependencies inside a **Flatpak environment**, you must grant permissions via **Flatseal**:
-
-* **Socket:** `Wayland`, `System Bus`, `Session Bus`.
-* **Device:** `All devices` (Critical for GPU/VAAPI access).
-* **Filesystem:** Access to the folder containing the `.sh` script.
-
-*Ideally, run this script natively on the host (Konsole) for the best performance.*
-
----
-
 ## 📥 Installation & Setup
 
 ### Step 1: Download the Script
@@ -96,9 +84,34 @@ You can now launch the streamer directly from the terminal:
 
 ---
 
+## 🎮 How to Add to Steam (Game Mode)
+
+To use this script in **Gaming Mode**, you need to add it to your Steam Library as a "Non-Steam Game".
+
+### For **Bazzite** Users (Easy Method)
+
+1. Locate `hevc_streamer.sh` in your file manager (Dolphin).
+2. **Right-click** the file.
+3. Select **"Add to Steam"**.
+4. It will automatically appear in your Library under "Non-Steam".
+
+### For **SteamOS** Users (Manual Method)
+
+1. Switch to **Desktop Mode**.
+2. Open the **Steam** desktop application.
+3. Click the **"Games"** menu in the top bar (or "Add a Game" in the bottom left corner).
+4. Select **"Add a Non-Steam Game to My Library..."**.
+5. Click **"Browse..."**.
+6. **Important:** In the file browser window, change the "File type" dropdown from "Applications" to **"All Files"**.
+7. Navigate to where you saved `hevc_streamer.sh`, select it, and click **Open**.
+8. Click **"Add Selected Programs"**.
+9. Return to **Gaming Mode**. You will find the script in the **Library > Non-Steam** tab.
+
+---
+
 ## 🎮 How to Use
 
-1. **Launch the Script:** Run `./hevc_streamer.sh`.
+1. **Launch:** Run `./hevc_streamer.sh` (or launch from Steam).
 2. **Configuration:**
 * **Target IP:** The script may ask for the IP address of your Android device.
 * **Port:** Default is typically `5000` or `5555`.
@@ -117,10 +130,10 @@ You can now launch the streamer directly from the terminal:
 
 * **"element 'vaapih265enc' not found":**
 You are missing the hardware acceleration drivers. Please refer to the **"Critical: Installing Hardware Acceleration"** section above and install `gstreamer-vaapi` (Arch) or `gstreamer1-vaapi` (Fedora).
+* **Script doesn't launch in Steam:**
+Make sure you ran `chmod +x hevc_streamer.sh` in the terminal before adding it to Steam.
 * **Black Screen in Game Mode:**
 Ensure a game is actively running. The script relies on the `gamescope` process to capture the frame.
-* **"Permission Denied":**
-Make sure you ran `chmod +x hevc_streamer.sh` before trying to execute it.
 
 ---
 
