@@ -114,7 +114,7 @@ To use this script in **Gaming Mode**, you need to add it to your Steam Library 
 1. **Launch:** Run `./hevc_streamer.sh` (or launch from Steam).
 2. **Configuration:**
 * **Target IP:** The script may ask for the IP address of your Android device.
-* **Port:** Default is typically `5000` or `5555`.
+* **Port:** Default is typically `1234`.
 
 
 3. **Select Mode:**
