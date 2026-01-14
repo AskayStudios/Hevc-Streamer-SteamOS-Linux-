@@ -1,59 +1,58 @@
-# Hevc-Streamer-SteamOS-Linux-
+# Hevc-Streamer-SteamOS-Linux
 
-A low-latency screen streaming tool designed for **Bazzite**, **SteamOS**, and Linux handhelds. This Python application uses **GStreamer** (with Hardware Acceleration/VAAPI) and **PipeWire** to stream your gameplay or desktop to an Android device via UDP.
+A low-latency screen streaming tool designed for **Bazzite**, **SteamOS**, and Linux handhelds. This **Shell Script** application leverages **GStreamer** (with Hardware Acceleration/VAAPI) and **PipeWire** to stream your gameplay or desktop to an Android device via UDP.
 
 ## 🚀 Features
 
-* **HEVC/H.265 Encoding:** High quality, low bandwidth.
-* **Hardware Acceleration:** Uses `vaapih265enc` (Intel/AMD) for minimal performance impact.
+* **HEVC/H.265 Encoding:** High quality, low bandwidth streaming.
+* **Hardware Acceleration:** Utilizes `vaapih265enc` (Intel/AMD) for minimal performance impact on your handheld.
 * **PipeWire & Portal Support:** Captures Game Mode (Gamescope) or Desktop Mode reliably.
-* **Android Companion:** Includes a quick link to the companion Android App on the Play Store.
+* **Android Companion:** Seamlessly connects with the companion Android App.
 
 ---
 
 ## 🛠️ Requirements & Dependencies
 
-To run this script, you need Python 3 and GStreamer libraries installed on your system.
+To run this script, you need a Linux environment with **GStreamer** and the **VAAPI** plugins installed.
 
-### 1. System Dependencies (Sudo)
+### ❗ Critical: Installing Hardware Acceleration (`vaapih265enc`)
 
-Depending on your operating system, run the following commands in your terminal (Konsole):
+For the script to work without lag, you **must** have the `vaapih265enc` plugin installed. This allows your GPU to handle the video encoding instead of your CPU.
 
-#### For **SteamOS** (Arch Linux based)
+#### 1. For **SteamOS** (Arch Linux based)
 
-*Note: You might need to disable the read-only file system temporarily or install these in a distrobox/nix environment if the main OS is locked.*
+*Note: You might need to disable the read-only file system temporarily.*
 
 ```bash
-# Unlock filesystem (if necessary, proceed with caution)
+# Unlock filesystem (if necessary)
 sudo steamos-readonly disable
 
-# Install Python and GStreamer plugins
-sudo pacman -S python python-gobject gst-python \
-    gstreamer gst-plugins-base gst-plugins-good \
+# 1. Update your keyring to avoid conflicts
+sudo pacman -Sy archlinux-keyring
+
+# 2. Install GStreamer and the VAAPI plugin (Required for vaapih265enc)
+sudo pacman -S gstreamer gst-plugins-base gst-plugins-good \
     gst-plugins-bad gst-plugins-ugly gst-libav \
-    pipewire pipewire-media-session python-pip tk
+    gstreamer-vaapi pipewire wireplumber
+
+# Verify installation:
+gst-inspect-1.0 vaapih265enc
+# (If this command returns information, you are ready to go!)
 
 ```
 
-#### For **Bazzite** (Fedora Atomic based)
+#### 2. For **Bazzite** (Fedora Atomic based)
 
-Bazzite usually comes with most drivers, but if you are missing Python libraries or GStreamer tools:
+Bazzite usually includes most drivers, but you must ensure `gstreamer1-vaapi` is layered.
 
 ```bash
-# Install via rpm-ostree (requires reboot after)
-rpm-ostree install python3-gobject python3-tkinter \
-    gstreamer1-plugins-base gstreamer1-plugins-good \
+# Install via rpm-ostree (requires a reboot to take effect)
+rpm-ostree install gstreamer1-plugins-base gstreamer1-plugins-good \
     gstreamer1-plugins-bad-free gstreamer1-plugins-ugly-free \
-    gstreamer1-vaapi python3-dbus
+    gstreamer1-vaapi
 
-```
-
-### 2. Python Libraries
-
-The script uses standard libraries, but ensure you have `dbus-python` and `PyGObject`:
-
-```bash
-pip install pygobject dbus-python
+# Reboot your system
+systemctl reboot
 
 ```
 
@@ -61,15 +60,13 @@ pip install pygobject dbus-python
 
 ## 📦 Flatpak Configuration (Important)
 
-If you are running this script inside a **Flatpak environment** (like a Python IDE installed via Flatpak or a customized container), you must grant it permission to access the **Wayland display**, **PipeWire**, and **Network**.
+If you are running this script or its dependencies inside a **Flatpak environment**, you must grant permissions via **Flatseal**:
 
-Install **Flatseal** (available in Discover Store) and enable the following for your runner:
+* **Socket:** `Wayland`, `System Bus`, `Session Bus`.
+* **Device:** `All devices` (Critical for GPU/VAAPI access).
+* **Filesystem:** Access to the folder containing the `.sh` script.
 
-* **Socket:** `Wayland`, `Fallback to X11`, `System Bus`, `Session Bus`.
-* **Filesystem:** Access to where you saved the script.
-* **Device:** `All devices` (for GPU encoding).
-
-*Ideally, run this script natively on the host for the best performance and access to `pw-dump`.*
+*Ideally, run this script natively on the host (Konsole) for the best performance.*
 
 ---
 
@@ -77,30 +74,23 @@ Install **Flatseal** (available in Discover Store) and enable the following for 
 
 ### Step 1: Download the Script
 
-Save the code as `bazzite_streamer.py` in your desired folder (e.g., `~/Desktop`).
+Save the code as `hevc_streamer.sh` in your desired folder (e.g., `~/Desktop` or `~/Home`).
 
-### Step 2: Make it Executable (`chmod`)
+### Step 2: Make it Executable
 
-You need to give the file permission to run as a program. Open your terminal in the folder where the file is located and run:
+You must grant the file permission to execute as a program. Open your terminal in the file's location and run:
 
 ```bash
-chmod +x bazzite_streamer.py
+chmod +x hevc_streamer.sh
 
 ```
 
 ### Step 3: Run the App
 
-You can now run it directly from the terminal:
+You can now launch the streamer directly from the terminal:
 
 ```bash
-./bazzite_streamer.py
-
-```
-
-*Or run it with python directly:*
-
-```bash
-python3 bazzite_streamer.py
+./hevc_streamer.sh
 
 ```
 
@@ -108,31 +98,34 @@ python3 bazzite_streamer.py
 
 ## 🎮 How to Use
 
-1. **Launch the App:** Open `bazzite_streamer.py`.
-2. **Select Language:** Choose TR or EN (top right).
-3. **Get the Receiver:** Click the **"Android App"** button (top right) to download the receiver app from the Play Store.
-4. **Configure:**
-* **Android IP:** Enter the local IP address of your phone/tablet.
-* **Bitrate/FPS:** Default settings (3000kbps / 60FPS) are good for most networks.
+1. **Launch the Script:** Run `./hevc_streamer.sh`.
+2. **Configuration:**
+* **Target IP:** The script may ask for the IP address of your Android device.
+* **Port:** Default is typically `5000` or `5555`.
 
 
-5. **Select Mode:**
-* **Game Mode:** Uses `gamescope` (Best for Gaming Mode on Deck/Legion Go).
-* **Desktop Mode:** Uses standard Screen Cast Portal.
+3. **Select Mode:**
+* **Game Mode:** The script will attempt to hook into `gamescope` (Best for Steam Deck/Legion Go gaming).
+* **Desktop Mode:** Uses the standard XDG Desktop Portal.
 
 
-6. **Start Stream:** Click "START STREAM".
+4. **Receiver:** Ensure your Android device is listening (Open the Android App).
 
 ---
 
 ## ⚠️ Troubleshooting
 
-* **"Gstreamer/gi not found":** You are missing the `python-gobject` dependency. See the System Dependencies section.
-* **Black Screen in Game Mode:** Ensure a game is actually running. The script looks for the `gamescope` process.
-* **"Portal Access Failed":** When prompted, make sure to select the screen and click "Share" or "Allow" in the pop-up dialog.
+* **"element 'vaapih265enc' not found":**
+You are missing the hardware acceleration drivers. Please refer to the **"Critical: Installing Hardware Acceleration"** section above and install `gstreamer-vaapi` (Arch) or `gstreamer1-vaapi` (Fedora).
+* **Black Screen in Game Mode:**
+Ensure a game is actively running. The script relies on the `gamescope` process to capture the frame.
+* **"Permission Denied":**
+Make sure you ran `chmod +x hevc_streamer.sh` before trying to execute it.
 
 ---
 
 ## 📜 License
 
 Open Source. Feel free to modify and distribute.
+
+---
