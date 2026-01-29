@@ -1,11 +1,14 @@
-# Hevc-Streamer-SteamOS-Linux
+# Linux-SteamOS-Streamer
 
-A low-latency screen streaming tool designed for **Bazzite**, **SteamOS**, and Linux handhelds. This **Shell Script** application leverages **GStreamer** (with Hardware Acceleration/VAAPI) and **PipeWire** to stream your gameplay or desktop to an Android device via UDP.
+A low-latency screen streaming tool designed for **Bazzite**, **SteamOS**, and Linux handhelds. This application leverages **GStreamer** (with Hardware Acceleration/VAAPI) and **PipeWire** to stream your gameplay or desktop to an Android device via UDP.
+
+Now supports both **HEVC (H.265)** and **H.264** codecs with a user-friendly Python (Tkinter) interface.
 
 ## 🚀 Features
 
-* **HEVC/H.265 Encoding:** High quality, low bandwidth streaming.
-* **Hardware Acceleration:** Utilizes `vaapih265enc` (Intel/AMD) for minimal performance impact on your handheld.
+* **Dual Codec Support:** Choose between **HEVC (H.265)** for efficiency or **H.264** for maximum compatibility.
+* **Hardware Acceleration:** Utilizes `vaapih265enc` and `vaapih264enc` (Intel/AMD) for minimal performance impact on your handheld.
+* **GUI Interface:** Built with Python (Tkinter) for easy configuration without editing code.
 * **PipeWire & Portal Support:** Captures Game Mode (Gamescope) or Desktop Mode reliably.
 * **Android Companion:** Seamlessly connects with the companion Android App.
 
@@ -13,46 +16,52 @@ A low-latency screen streaming tool designed for **Bazzite**, **SteamOS**, and L
 
 ## 🛠️ Requirements & Dependencies
 
-To run this script, you need a Linux environment with **GStreamer** and the **VAAPI** plugins installed.
+To run this script, you need a Linux environment with **Python 3**, **Tkinter**, **GStreamer**, and the **VAAPI** plugins installed.
 
-### ❗ Critical: Installing Hardware Acceleration (`vaapih265enc`)
+### ❗ Critical: Installing Dependencies
 
-For the script to work without lag, you **must** have the `vaapih265enc` plugin installed. This allows your GPU to handle the video encoding instead of your CPU.
+You must install the video encoders and the GUI framework for the script to launch and stream without lag.
 
-#### 1. For **SteamOS** (Arch Linux based)
+#### 1. For **Bazzite** (Fedora Atomic / Silverblue)
+
+Since Bazzite is an immutable OS, you must layer these packages and reboot.
+
+* **`python3-tkinter`**: Required for the graphical interface.
+* **`gstreamer1-vaapi`**: Required for HEVC/H.265 hardware encoding.
+* **`gstreamer1-plugin-openh264`**: Required for H.264 encoding.
+
+Run the following command in your terminal:
+
+```bash
+# Install the GUI library and Video Codecs
+rpm-ostree install gstreamer1-vaapi gstreamer1-plugin-openh264 python3-tkinter
+
+# Important: Reboot your system to apply changes
+systemctl reboot
+
+```
+
+*Note: If you encounter an error saying `libva-utils` is already provided, do not include it in the install command.*
+
+#### 2. For **SteamOS** (Arch Linux based)
 
 *Note: You might need to disable the read-only file system temporarily.*
 
 ```bash
-# Unlock filesystem (if necessary)
+# Unlock filesystem
 sudo steamos-readonly disable
 
-# 1. Update your keyring to avoid conflicts
+# Initialize keyring
 sudo pacman -Sy archlinux-keyring
 
-# 2. Install GStreamer and the VAAPI plugin (Required for vaapih265enc)
-sudo pacman -S gstreamer gst-plugins-base gst-plugins-good \
+# Install Python TK, GStreamer, and VAAPI plugins
+sudo pacman -S tk python-gobject gst-python \
+    gstreamer gst-plugins-base gst-plugins-good \
     gst-plugins-bad gst-plugins-ugly gst-libav \
     gstreamer-vaapi pipewire wireplumber
 
-# Verify installation:
+# Verify HEVC installation:
 gst-inspect-1.0 vaapih265enc
-# (If this command returns information, you are ready to go!)
-
-```
-
-#### 2. For **Bazzite** (Fedora Atomic based)
-
-Bazzite usually includes most drivers, but you must ensure `gstreamer1-vaapi` is layered.
-
-```bash
-# Install via rpm-ostree (requires a reboot to take effect)
-rpm-ostree install gstreamer1-plugins-base gstreamer1-plugins-good \
-    gstreamer1-plugins-bad-free gstreamer1-plugins-ugly-free \
-    gstreamer1-vaapi
-
-# Reboot your system
-systemctl reboot
 
 ```
 
@@ -62,23 +71,30 @@ systemctl reboot
 
 ### Step 1: Download the Script
 
-Save the code as `hevc_streamer.sh` in your desired folder (e.g., `~/Desktop` or `~/Home`).
+Save the code as `Linux_SteamOS_Streamer.sh` in your desired folder (e.g., `~/Desktop` or `~/Home`).
 
 ### Step 2: Make it Executable
 
 You must grant the file permission to execute as a program. Open your terminal in the file's location and run:
 
 ```bash
-chmod +x hevc_streamer.sh
+chmod +x Linux_SteamOS_Streamer.sh
 
 ```
 
 ### Step 3: Run the App
 
-You can now launch the streamer directly from the terminal:
+You can now launch the streamer directly from the terminal to test it:
 
 ```bash
-./hevc_streamer.sh
+./Linux_SteamOS_Streamer.sh
+
+```
+
+*or if that fails:*
+
+```bash
+python3 Linux_SteamOS_Streamer.sh
 
 ```
 
@@ -90,7 +106,7 @@ To use this script in **Gaming Mode**, you need to add it to your Steam Library 
 
 ### For **Bazzite** Users (Easy Method)
 
-1. Locate `hevc_streamer.sh` in your file manager (Dolphin).
+1. Locate `Linux_SteamOS_Streamer.sh` in your file manager (Dolphin).
 2. **Right-click** the file.
 3. Select **"Add to Steam"**.
 4. It will automatically appear in your Library under "Non-Steam".
@@ -99,46 +115,32 @@ To use this script in **Gaming Mode**, you need to add it to your Steam Library 
 
 1. Switch to **Desktop Mode**.
 2. Open the **Steam** desktop application.
-3. Click the **"Games"** menu in the top bar (or "Add a Game" in the bottom left corner).
+3. Click the **"Games"** menu in the top bar.
 4. Select **"Add a Non-Steam Game to My Library..."**.
 5. Click **"Browse..."**.
 6. **Important:** In the file browser window, change the "File type" dropdown from "Applications" to **"All Files"**.
-7. Navigate to where you saved `hevc_streamer.sh`, select it, and click **Open**.
+7. Navigate to where you saved `Linux_SteamOS_Streamer.sh`, select it, and click **Open**.
 8. Click **"Add Selected Programs"**.
-9. Return to **Gaming Mode**. You will find the script in the **Library > Non-Steam** tab.
-
----
-
-## 🎮 How to Use
-
-1. **Launch:** Run `./hevc_streamer.sh` (or launch from Steam).
-2. **Configuration:**
-* **Target IP:** The script may ask for the IP address of your Android device.
-* **Port:** Default is typically `1234`.
-
-
-3. **Select Mode:**
-* **Game Mode:** The script will attempt to hook into `gamescope` (Best for Steam Deck/Legion Go gaming).
-* **Desktop Mode:** Uses the standard XDG Desktop Portal.
-
-
-4. **Receiver:** Ensure your Android device is listening (Open the Android App).
 
 ---
 
 ## ⚠️ Troubleshooting
 
+* **"ModuleNotFoundError: No module named 'tkinter'":**
+You are missing the Python GUI library.
+* **Bazzite:** Run `rpm-ostree install python3-tkinter` and reboot.
+* **SteamOS:** Run `sudo pacman -S tk`.
+
+
 * **"element 'vaapih265enc' not found":**
-You are missing the hardware acceleration drivers. Please refer to the **"Critical: Installing Hardware Acceleration"** section above and install `gstreamer-vaapi` (Arch) or `gstreamer1-vaapi` (Fedora).
+You are missing the hardware acceleration drivers. Please refer to the **Requirements** section above and install `gstreamer1-vaapi`.
 * **Script doesn't launch in Steam:**
-Make sure you ran `chmod +x hevc_streamer.sh` in the terminal before adding it to Steam.
+Make sure you ran `chmod +x Linux_SteamOS_Streamer.sh` in the terminal before adding it to Steam.
 * **Black Screen in Game Mode:**
-Ensure a game is actively running. The script relies on the `gamescope` process to capture the frame.
+Ensure a game is actively running. The script relies on the `gamescope` process or PipeWire portal to capture the frame.
 
 ---
 
 ## 📜 License
 
 Open Source. Feel free to modify and distribute.
-
----
